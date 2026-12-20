@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketing Clarity Audit · Michael McAteer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ee;color:#172f2c;font:16px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:32px 5%}header,footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0;border-block:1px solid #adc0b9;font:600 12px monospace;letter-spacing:1px;text-transform:uppercase}h1{font:normal clamp(42px,6vw,72px)/1 Georgia;letter-spacing:-.045em;margin:42px 0 18px}p{margin:10px 0 20px}form{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;margin:32px 0}fieldset{border:none;margin:0 0 28px;padding:0;min-width:0}legend,h2{font-size:21px;font-weight:650;letter-spacing:-.04em;margin:0 0 12px;padding:0}legend span{color:#086855;font:15px monospace;margin-right:12px}.choices{display:grid;gap:6px}label{cursor:pointer;display:flex;align-items:center;gap:10px;background:white;padding:11px;border-radius:7px;border:1px solid #d6ded7}label:has(:checked){background:#d6f2df;border-color:#077059}label:hover{border-color:#077059}input{accent-color:#076453}input[type=text]{font:inherit;background:transparent;color:inherit;padding:12px 2px;border:none;border-bottom:1px solid #9aafa6;width:100%}aside{align-self:start;background:#103e35;color:white;border-radius:15px;padding:24px;position:sticky;top:18px}strong{font:54px Georgia;color:#dbf692;display:block}progress{width:100%;accent-color:#dbf692}button{font:inherit;font-weight:600;color:#12372c;background:#dbf692;border:0;border-radius:6px;width:100%;padding:12px;cursor:pointer}button:disabled{opacity:.5;cursor:default}small{display:block;margin-top:15px;color:#cee2d9}a{color:inherit}#tip{white-space:pre-line}@media(max-width:780px){form{display:block}aside{position:static}main{padding-top:12px}header,footer{font-size:10px}}
+</style>
+<main>
+<header><span>Michael McAteer / Marketing Clarity Audit</span><span>05 questions · Offline</span></header>
+<h1>What should you fix first?</h1>
+<p>Look at one complete page through a buyer’s eyes. Choose the closest answer for each question. If you’re torn, pick the lower score. Jot down the words or details that convinced you.</p>
+<form id="audit"><div id="questions"></div>
+<aside><div aria-live="polite"><h2 id="count">0 of 5 answered</h2><progress max="5" value="0"></progress><strong id="score">— / 10</strong><p id="tip">Answer all five questions to get your first test.</p></div>
+<button type="button" id="save" disabled>Save report ↓</button><small>Plain text · Your answers stay on this device. Save before closing the page.</small></aside></form>
+<footer><span>A page review, not a sales forecast</span><a href="EXAMPLE.md">Worked example ↗</a></footer>
+</main>
+<script>
+const items=[
+['Is this for me?','No buyer or situation','Broad group only','Specific buyer and recognizable situation','Rewrite the opening for one buyer facing one specific problem.'],
+['What do I get?','Slogan only','Names a service','Names the deliverable and intended result','Name exactly what the buyer receives and what it helps them do.'],
+['Why choose this?','Generic praise','Names a feature','Connects a concrete difference to a buyer benefit','Finish this sentence with a real benefit. “We do ___ so you can ___.”'],
+['Why believe it?','Unsupported claim','Vague praise or unrelated proof','Relevant example, demonstration or specific customer result','Place one verifiable example beside the claim it supports. Get permission before sharing client work.'],
+['What happens next?','No action','Vague or competing actions','One clear action and what follows','Choose one action. Label the button with a verb and explain what happens after the click.']
+];
+function assess(values){
+ const done=values.filter(Number.isInteger).length;
+ if(done<5)return {done,total:null,tip:'Answer all five questions to get your first test.'};
+ const total=values.reduce((a,b)=>a+b,0),i=values.indexOf(Math.min(...values));
+ return {done,total,tip:total===10?'All five answers are clear. Ask a prospective buyer, “What would you get here and how would you start?”':'Start with '+(i+1)+'. '+items[i][0]+'\n\n'+items[i][4]+'\n\nCompare completed actions per visit before and after this change.'};
+}
+const el=id=>document.getElementById(id);
+el('questions').innerHTML=items.map(([title,...answers],i)=>'<fieldset><legend><span>0'+(i+1)+'</span>'+title+'</legend><div class="choices">'+answers.slice(0,3).map((a,j)=>'<label><input type="radio" name="q'+i+'" value="'+j+'"><b>'+j+'</b>'+a+'</label>').join('')+'</div><input type="text" id="note'+i+'" aria-label="Evidence for question '+(i+1)+'" placeholder="Quote or visible evidence (optional)"></fieldset>').join('');
+function refresh(){
+ const data=new FormData(el('audit'));
+ const values=items.map((_,i)=>data.has('q'+i)?Number(data.get('q'+i)):null);
+ const {done,total,tip}=assess(values);
+ el('count').textContent=done+' of 5 answered';
+ document.querySelector('progress').value=done;
+ el('score').textContent=(total??'—')+' / 10';
+ el('tip').textContent=tip;
+ el('save').disabled=done!==5;
+ return ['Marketing Clarity Audit',el('score').textContent,...items.map((row,i)=>row[0]+' '+values[i]+'/2 · '+row[values[i]+1]+'\n'+el('note'+i).value),tip].join('\n\n');
+}
+el('audit').onchange=refresh;
+el('audit').onsubmit=e=>e.preventDefault();
+window.onpageshow=refresh;
+el('save').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([refresh()],{type:'text/plain;charset=utf-8'}));
+ a.download='marketing-clarity-report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+</script>
+</html>
